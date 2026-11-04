@@ -27,7 +27,7 @@ public class AssinaturaService {
 		this.posicaoPadrao = posicaoPadrao;
 	}
 
-	public ResultadoAssinatura assinar(MultipartFile arquivo, String nomeAssinante,
+	public ResultadoAssinatura assinar(MultipartFile arquivo, DadosAssinante dadosAssinante,
 			PosicaoAssinaturaRequest posicaoRequest) {
 		byte[] conteudoOriginal = documentoService.carregarPdfValidado(arquivo);
 
@@ -35,7 +35,8 @@ public class AssinaturaService {
 		log.info("Recebendo PDF para assinatura: {} ({} bytes)", nomeOriginalSanitizado, arquivo.getSize());
 
 		MaterialAssinatura material = certificadoService.carregarMaterialAssinatura();
-		String assinante = StringUtils.hasText(nomeAssinante) ? nomeAssinante : nomeDoCertificado(material);
+		DadosAssinante assinante = StringUtils.hasText(dadosAssinante.nome()) ? dadosAssinante
+				: new DadosAssinante(nomeDoCertificado(material), dadosAssinante.cpf(), dadosAssinante.email());
 		PosicaoAssinatura posicao = resolverPosicao(posicaoRequest);
 
 		log.info("Iniciando assinatura digital");

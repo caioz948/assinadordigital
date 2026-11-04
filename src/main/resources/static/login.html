@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Assinador Digital</title>
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+
+<main class="login-card">
+    <div class="logo">
+        <img src="/img/logo-utfpr.png" alt="UTFPR - Universidade Tecnológica Federal do Paraná" class="logo-imagem">
+        <span class="logo-sistema">Assinador Digital</span>
+    </div>
+
+    <h1>Login de Usuário</h1>
+
+    <form id="loginForm" novalidate>
+        <div class="form-group">
+            <label for="username">Usuário:</label>
+            <input type="text" id="username" name="username" autocomplete="username"
+                   placeholder="e-mail institucional, usuário ou RA" required autofocus>
+            <p class="dica-campo">Servidores e professores: e-mail ou usuário. Alunos: RA ou usuário (a + RA).</p>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Senha:</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+        </div>
+
+        <div id="mensagem" class="mensagem" role="alert" hidden></div>
+
+        <button type="submit" id="btnEntrar">Entrar</button>
+    </form>
+
+    <p class="rodape">Acesso restrito à comunidade acadêmica da UTFPR (alunos, professores e servidores).</p>
+</main>
+
+<script src="/js/login.js"></script>
+
+</body>
+</html>

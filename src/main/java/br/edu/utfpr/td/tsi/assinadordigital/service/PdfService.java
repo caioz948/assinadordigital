@@ -10,10 +10,14 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HexFormat;
 import java.util.List;
 
 import javax.imageio.ImageIO;
@@ -28,9 +32,12 @@ import org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible.PDVisibleS
 import org.apache.pdfbox.pdmodel.interactive.digitalsignature.visible.PDVisibleSignDesigner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import br.edu.utfpr.td.tsi.assinadordigital.config.EtiquetaAssinaturaProperties;
 import br.edu.utfpr.td.tsi.assinadordigital.exception.ArquivoInvalidoException;
 import br.edu.utfpr.td.tsi.assinadordigital.exception.AssinaturaDigitalException;
 import br.edu.utfpr.td.tsi.assinadordigital.exception.PdfInvalidoException;
@@ -42,6 +49,27 @@ public class PdfService {
 	private static final byte[] ASSINATURA_PDF = "%PDF-".getBytes(StandardCharsets.US_ASCII);
 	private static final int ESCALA_IMAGEM = 4;
 	private static final int TAMANHO_FONTE_MINIMO = 6;
+	private static final String CAMINHO_LOGO = "static/img/logo-utfpr.png";
+	private static final int TAMANHO_HASH_EXIBIDO = 16;
+	private static final Color COR_DOURADA = new Color(229, 160, 0);
+	private static final Color COR_TEXTO = new Color(40, 40, 40);
+
+	private final EtiquetaAssinaturaProperties etiquetaProperties;
+	private final BufferedImage logo;
+
+	public PdfService(EtiquetaAssinaturaProperties etiquetaProperties) {
+		this.etiquetaProperties = etiquetaProperties;
+		this.logo = carregarLogo();
+	}
+
+	private static BufferedImage carregarLogo() {
+		try (InputStream entrada = new ClassPathResource(CAMINHO_LOGO).getInputStream()) {
+			return ImageIO.read(entrada);
+		} catch (IOException e) {
+			log.warn("Logo da etiqueta não encontrado em {}; a etiqueta será gerada sem logo", CAMINHO_LOGO);
+			return null;
+		}
+	}
 
 	public int validarConteudo(byte[] conteudo) {
 		if (!iniciaComAssinaturaPdf(conteudo)) {
@@ -71,7 +99,7 @@ public class PdfService {
 		return true;
 	}
 
-	public byte[] assinar(byte[] pdfOriginal, String nomeAssinante, MaterialAssinatura material,
+	public byte[] assinar(byte[] pdfOriginal, DadosAssinante assinante, MaterialAssinatura material,
 			PosicaoAssinatura posicaoSolicitada) {
 		try (PDDocument documento = Loader.loadPDF(pdfOriginal)) {
 			int indicePagina = calcularIndicePagina(posicaoSolicitada.pagina(), documento.getNumberOfPages());
@@ -81,11 +109,12 @@ public class PdfService {
 			PDSignature assinatura = new PDSignature();
 			assinatura.setFilter(PDSignature.FILTER_ADOBE_PPKLITE);
 			assinatura.setSubFilter(PDSignature.SUBFILTER_ADBE_PKCS7_DETACHED);
-			assinatura.setName(nomeAssinante);
+			assinatura.setName(assinante.nome());
 			assinatura.setReason("Assinatura digital via Assinador Digital UTFPR");
 			assinatura.setSignDate(Calendar.getInstance());
 
-			byte[] imagemEtiqueta = gerarImagemEtiqueta(nomeAssinante, assinatura.getSignDate(), posicao);
+			byte[] imagemEtiqueta = gerarImagemEtiqueta(assinante, assinatura.getSignDate(), hashResumido(pdfOriginal),
+					posicao);
 
 			float yAPartirDoTopo = pagina.getMediaBox().getHeight() - posicao.y() - posicao.height();
 
@@ -95,7 +124,7 @@ public class PdfService {
 					.adjustForRotation();
 
 			PDVisibleSigProperties propriedadesVisuais = new PDVisibleSigProperties();
-			propriedadesVisuais.signerName(nomeAssinante).signatureReason(assinatura.getReason()).preferredSize(0)
+			propriedadesVisuais.signerName(assinante.nome()).signatureReason(assinatura.getReason()).preferredSize(0)
 					.page(indicePagina + 1).visualSignEnabled(true).setPdVisibleSignature(designer).buildSignature();
 
 			SignatureOptions opcoes = new SignatureOptions();
@@ -138,7 +167,8 @@ public class PdfService {
 		return Math.max(minimo, Math.min(valor, maximo));
 	}
 
-	private byte[] gerarImagemEtiqueta(String nomeAssinante, Calendar dataAssinatura, PosicaoAssinatura posicao) {
+	private byte[] gerarImagemEtiqueta(DadosAssinante assinante, Calendar dataAssinatura, String hash,
+			PosicaoAssinatura posicao) {
 		int largura = Math.max(1, Math.round(posicao.width() * ESCALA_IMAGEM));
 		int altura = Math.max(1, Math.round(posicao.height() * ESCALA_IMAGEM));
 
@@ -146,23 +176,61 @@ public class PdfService {
 		Graphics2D g = imagem.createGraphics();
 		try {
 			g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-			g.setColor(new Color(240, 248, 255, 235));
-			g.fillRoundRect(0, 0, largura - 1, altura - 1, 12, 12);
-			g.setColor(new Color(30, 80, 150));
-			g.setStroke(new BasicStroke(2f));
-			g.drawRoundRect(1, 1, largura - 3, altura - 3, 12, 12);
+			g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+			g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
 
-			int padding = ESCALA_IMAGEM * 2;
+			int arco = ESCALA_IMAGEM * 8;
+			float espessuraBorda = ESCALA_IMAGEM * 1.2f;
+			int recuoBorda = Math.round(espessuraBorda);
+			g.setColor(new Color(255, 255, 255, 240));
+			g.fillRoundRect(0, 0, largura - 1, altura - 1, arco, arco);
+			g.setColor(COR_DOURADA);
+			g.setStroke(new BasicStroke(espessuraBorda, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 10f,
+					new float[] { espessuraBorda * 1.5f, espessuraBorda * 1.8f }, 0f));
+			g.drawRoundRect(recuoBorda, recuoBorda, largura - 1 - 2 * recuoBorda, altura - 1 - 2 * recuoBorda, arco,
+					arco);
+
+			int padding = Math.max(ESCALA_IMAGEM * 2, Math.round(altura * 0.08f));
 			int larguraUtil = largura - (padding * 2);
-			String dataFormatada = new SimpleDateFormat("dd/MM/yyyy HH:mm").format(dataAssinatura.getTime());
+			int fonteRodape = Math.max(TAMANHO_FONTE_MINIMO, Math.round(altura * 0.10f));
+			int alturaRodape = Math.round(fonteRodape * 2.6f);
+			int alturaTopo = Math.max(1, altura - (padding * 2) - alturaRodape);
+
+			int xTexto = padding;
+			if (logo != null) {
+				int alturaLogo = Math.round(alturaTopo * 0.85f);
+				int larguraLogo = Math.round(alturaLogo * logo.getWidth() / (float) logo.getHeight());
+				int larguraLogoMaxima = Math.round(larguraUtil * 0.42f);
+				if (larguraLogo > larguraLogoMaxima) {
+					larguraLogo = larguraLogoMaxima;
+					alturaLogo = Math.round(larguraLogo * logo.getHeight() / (float) logo.getWidth());
+				}
+				int yLogo = padding + (alturaTopo - alturaLogo) / 2;
+				g.drawImage(logo, padding, yLogo, larguraLogo, alturaLogo, null);
+				xTexto = padding + larguraLogo + padding;
+			}
+			int larguraTexto = largura - padding - xTexto;
+
+			int tamanhoDados = Math.round(altura * 0.11f);
+			String cpf = StringUtils.hasText(assinante.cpf()) ? assinante.cpf() : etiquetaProperties.getCpfTeste();
 
 			int y = padding;
-			y = desenharLinha(g, "DOCUMENTO ASSINADO DIGITALMENTE", Font.BOLD, ESCALA_IMAGEM * 12,
-					new Color(20, 60, 120), larguraUtil, padding, y);
-			y = desenharLinha(g, "Assinado por: " + nomeAssinante, Font.PLAIN, ESCALA_IMAGEM * 10, Color.DARK_GRAY,
-					larguraUtil, padding, y);
-			desenharLinha(g, "Data: " + dataFormatada, Font.PLAIN, ESCALA_IMAGEM * 10, Color.DARK_GRAY, larguraUtil,
-					padding, y);
+			y = desenharTextoComQuebra(g, assinante.nome(), Font.BOLD, Math.round(altura * 0.17f),
+					Math.round(altura * 0.12f), COR_DOURADA, larguraTexto, xTexto, y);
+			if (StringUtils.hasText(cpf)) {
+				y = desenharLinha(g, "CPF: " + formatarCpf(cpf), Font.PLAIN, tamanhoDados, COR_TEXTO, larguraTexto,
+						xTexto, y);
+			}
+			if (StringUtils.hasText(assinante.email())) {
+				desenharLinha(g, assinante.email(), Font.PLAIN, tamanhoDados, COR_TEXTO, larguraTexto, xTexto, y);
+			}
+
+			String dataFormatada = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss").format(dataAssinatura.getTime());
+			int yRodape = padding + alturaTopo;
+			yRodape = desenharLinha(g, dataFormatada + " | Hash: " + hash, Font.PLAIN, fonteRodape, COR_TEXTO,
+					larguraUtil, padding, yRodape);
+			desenharLinha(g, "Validar em: " + etiquetaProperties.getUrlValidacao(), Font.PLAIN, fonteRodape,
+					COR_TEXTO, larguraUtil, padding, yRodape);
 		} finally {
 			g.dispose();
 		}
@@ -175,6 +243,60 @@ public class PdfService {
 			log.error("Erro ao gerar a representação visual da assinatura", e);
 			throw new AssinaturaDigitalException("Não foi possível gerar a representação visual da assinatura.", e);
 		}
+	}
+
+	private String hashResumido(byte[] conteudo) {
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256").digest(conteudo);
+			return HexFormat.of().withUpperCase().formatHex(hash).substring(0, TAMANHO_HASH_EXIBIDO);
+		} catch (NoSuchAlgorithmException e) {
+			throw new AssinaturaDigitalException("Não foi possível calcular o hash do documento.", e);
+		}
+	}
+
+	static String formatarCpf(String cpf) {
+		String digitos = cpf.replaceAll("\\D", "");
+		if (digitos.length() != 11) {
+			return cpf;
+		}
+		return digitos.substring(0, 3) + "." + digitos.substring(3, 6) + "." + digitos.substring(6, 9) + "-"
+				+ digitos.substring(9);
+	}
+
+	private int desenharTextoComQuebra(Graphics2D g, String texto, int estiloFonte, int tamanhoInicial,
+			int tamanhoMinimoUmaLinha, Color cor, int larguraDisponivel, int x, int y) {
+		for (int tamanho = tamanhoInicial; tamanho >= tamanhoMinimoUmaLinha; tamanho--) {
+			FontMetrics metrics = g.getFontMetrics(new Font("SansSerif", estiloFonte, tamanho));
+			if (metrics.stringWidth(texto) <= larguraDisponivel) {
+				return desenharLinha(g, texto, estiloFonte, tamanho, cor, larguraDisponivel, x, y);
+			}
+		}
+
+		for (int tamanho = tamanhoMinimoUmaLinha; tamanho >= TAMANHO_FONTE_MINIMO; tamanho--) {
+			FontMetrics metrics = g.getFontMetrics(new Font("SansSerif", estiloFonte, tamanho));
+			String[] linhas = quebrarEmDuasLinhas(texto, metrics, larguraDisponivel);
+			if (linhas != null) {
+				int proximoY = desenharLinha(g, linhas[0], estiloFonte, tamanho, cor, larguraDisponivel, x, y);
+				return desenharLinha(g, linhas[1], estiloFonte, tamanho, cor, larguraDisponivel, x, proximoY);
+			}
+		}
+
+		return desenharLinha(g, texto, estiloFonte, TAMANHO_FONTE_MINIMO, cor, larguraDisponivel, x, y);
+	}
+
+	private String[] quebrarEmDuasLinhas(String texto, FontMetrics metrics, int larguraDisponivel) {
+		String[] melhor = null;
+		int menorLarguraMaxima = Integer.MAX_VALUE;
+		for (int i = texto.indexOf(' '); i > 0; i = texto.indexOf(' ', i + 1)) {
+			String primeira = texto.substring(0, i).trim();
+			String segunda = texto.substring(i + 1).trim();
+			int larguraMaxima = Math.max(metrics.stringWidth(primeira), metrics.stringWidth(segunda));
+			if (larguraMaxima <= larguraDisponivel && larguraMaxima < menorLarguraMaxima) {
+				menorLarguraMaxima = larguraMaxima;
+				melhor = new String[] { primeira, segunda };
+			}
+		}
+		return melhor;
 	}
 
 	private int desenharLinha(Graphics2D g, String texto, int estiloFonte, int tamanhoInicial, Color cor,
@@ -190,10 +312,10 @@ public class PdfService {
 			metrics = g.getFontMetrics(fonte);
 		}
 
-		while (metrics.stringWidth(textoExibido + "...") > larguraDisponivel && textoExibido.length() > 1) {
-			textoExibido = textoExibido.substring(0, textoExibido.length() - 1);
-		}
-		if (!textoExibido.equals(texto)) {
+		if (metrics.stringWidth(textoExibido) > larguraDisponivel) {
+			while (metrics.stringWidth(textoExibido + "...") > larguraDisponivel && textoExibido.length() > 1) {
+				textoExibido = textoExibido.substring(0, textoExibido.length() - 1);
+			}
 			textoExibido = textoExibido + "...";
 		}
 

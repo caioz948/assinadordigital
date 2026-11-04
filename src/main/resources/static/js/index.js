@@ -27,6 +27,9 @@ const indicadorPagina = document.getElementById('indicadorPagina');
 const botaoPaginaAnterior = document.getElementById('botaoPaginaAnterior');
 const botaoProximaPagina = document.getElementById('botaoProximaPagina');
 
+const usuarioLogadoEl = document.getElementById('usuarioLogado');
+const btnSair = document.getElementById('btnSair');
+
 let arquivoValidado = null;
 let pdfDocument = null;
 let paginaAtual = 1;
@@ -61,6 +64,52 @@ function esconderResultado() {
 function mostrarErro(mensagem) {
 	mostrarResultado('erro', criarLinha('❌ Erro:', mensagem));
 }
+
+function lerCookie(nome) {
+	const prefixo = nome + '=';
+	const cookie = document.cookie.split('; ').find(item => item.startsWith(prefixo));
+	return cookie ? decodeURIComponent(cookie.substring(prefixo.length)) : null;
+}
+
+async function chamarApi(url, opcoes = {}) {
+	const headers = new Headers(opcoes.headers || {});
+	const token = lerCookie('XSRF-TOKEN');
+	if (token) {
+		headers.set('X-XSRF-TOKEN', token);
+	}
+
+	const resposta = await fetch(url, { ...opcoes, headers });
+	if (resposta.status === 401) {
+		window.location.replace('/login.html?expirada');
+		throw new Error('Sessão expirada');
+	}
+	return resposta;
+}
+
+async function carregarUsuarioLogado() {
+	try {
+		const resposta = await chamarApi('/api/v1/usuarios/logado');
+		if (!resposta.ok) {
+			return;
+		}
+		const usuario = await resposta.json();
+		usuarioLogadoEl.textContent = '👤 ' + (usuario.nome || usuario.username);
+		usuarioLogadoEl.title = [usuario.email, usuario.papel, usuario.unidadeOrganizacional]
+			.filter(Boolean).join(' • ');
+	} catch (erro) {
+	}
+}
+
+btnSair.addEventListener('click', async () => {
+	btnSair.disabled = true;
+	try {
+		await chamarApi('/logout', { method: 'POST' });
+	} finally {
+		window.location.replace('/login.html?sair');
+	}
+});
+
+carregarUsuarioLogado();
 
 async function lerMensagemErro(resposta, mensagemPadrao) {
 	const contentType = resposta.headers.get('Content-Type') || '';
@@ -99,7 +148,7 @@ btnCarregarAssinar.addEventListener('click', async () => {
 		const formData = new FormData();
 		formData.append('arquivo', arquivo);
 
-		const resposta = await fetch('/api/v1/documentos/upload', {
+		const resposta = await chamarApi('/api/v1/documentos/upload', {
 			method: 'POST',
 			body: formData
 		});
@@ -147,14 +196,14 @@ btnVerificarAssinatura.addEventListener('click', async () => {
 		const formData = new FormData();
 		formData.append('arquivo', arquivo);
 
-		const resposta = await fetch('/api/v1/documentos/verificar', {
+		const resposta = await chamarApi('/api/v1/documentos/verificar', {
 			method: 'POST',
 			body: formData
 		});
 
 		if (!resposta.ok) {
 			mostrarErro(await lerMensagemErro(resposta, 'Não foi possível verificar as assinaturas do arquivo.'));
-			return;d
+			return;
 		}
 
 		const assinaturas = await resposta.json();
@@ -387,7 +436,7 @@ btnAssinar.addEventListener('click', async () => {
 			dadosFormulario.append('height', posicao.height);
 		}
 
-		const resposta = await fetch('/api/v1/assinaturas', {
+		const resposta = await chamarApi('/api/v1/assinaturas', {
 			method: 'POST',
 			body: dadosFormulario
 		});

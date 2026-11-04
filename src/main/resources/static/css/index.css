@@ -17,6 +17,37 @@
             width: 100%;
         }
 
+        .barra-usuario {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .usuario-logado {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .botao-sair {
+            width: auto;
+            padding: 6px 14px;
+            font-size: 13px;
+            background-color: #eef2f7;
+            color: #333;
+            border: 1px solid #ccc;
+        }
+
+        .botao-sair:hover {
+            background-color: #e2e8f0;
+        }
+
         h2 {
             color: #333;
             margin-top: 0;
