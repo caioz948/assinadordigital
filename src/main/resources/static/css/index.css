@@ -1,0 +1,690 @@
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            max-width: 720px;
+            width: 100%;
+        }
+
+        .barra-usuario {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .usuario-logado {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .botao-sair {
+            width: auto;
+            padding: 6px 14px;
+            font-size: 13px;
+            background-color: #eef2f7;
+            color: #333;
+            border: 1px solid #ccc;
+        }
+
+        .botao-sair:hover {
+            background-color: #e2e8f0;
+        }
+
+        h2 {
+            color: #333;
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #0052a3;
+        }
+
+        #resultado {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .sucesso {
+            background-color: #e6f4ea;
+            border: 1px solid #b7e1cd;
+            color: #137333;
+        }
+
+        .erro {
+            background-color: #fce8e6;
+            border: 1px solid #f5c6cb;
+            color: #c5221f;
+        }
+
+        .info-item {
+            margin: 6px 0;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .container--com-preview {
+            max-width: 720px;
+        }
+
+        #areaAssinatura {
+            margin-top: 25px;
+        }
+
+        .area-preview {
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .preview-dica {
+            font-size: 13px;
+            color: #666;
+            text-align: left;
+            margin: 0 0 8px;
+        }
+
+        .preview-navegacao {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .botao-navegacao {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            background-color: #eef2f7;
+            color: #333;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .botao-navegacao:hover {
+            background-color: #e2e8f0;
+        }
+
+        .botao-navegacao:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .indicador-pagina {
+            font-size: 13px;
+            color: #555;
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .preview-container {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #ffffff;
+            touch-action: none;
+        }
+
+        .preview-container canvas {
+            display: block;
+            max-width: 100%;
+        }
+
+        .etiqueta-arrastavel {
+            position: absolute;
+            background: rgba(0, 102, 204, 0.18);
+            border: 2px dashed #0066cc;
+            border-radius: 6px;
+            cursor: move;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        .etiqueta-texto {
+            font-size: 12px;
+            font-weight: bold;
+            color: #0052a3;
+            pointer-events: none;
+        }
+
+        .alca-redimensionar {
+            position: absolute;
+            right: -6px;
+            bottom: -6px;
+            width: 14px;
+            height: 14px;
+            background: #0066cc;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            cursor: nwse-resize;
+        }
+
+        .botao-assinar {
+            background-color: #137333;
+        }
+
+        .botao-assinar:hover {
+            background-color: #0d5a27;
+        }
+
+        button:disabled,
+        button:disabled:hover {
+            background-color: #a9b6c4;
+            cursor: not-allowed;
+        }
+
+        /* ==================================================================
+           Sprint #4 - múltiplas assinaturas
+           ================================================================== */
+
+        .barra-acoes {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .botoes-acao {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* --- Sino de notificações --- */
+
+        .botao-sino {
+            position: relative;
+            width: auto;
+            padding: 6px 10px;
+            font-size: 16px;
+            line-height: 1;
+            background-color: #eef2f7;
+            color: #333;
+            border: 1px solid #ccc;
+        }
+
+        .botao-sino:hover {
+            background-color: #e2e8f0;
+        }
+
+        .badge-notificacao {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 18px;
+            padding: 1px 5px;
+            border-radius: 9px;
+            background-color: #c5221f;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: bold;
+            line-height: 16px;
+        }
+
+        /* --- Abas --- */
+
+        .abas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            border-bottom: 2px solid #e5e7eb;
+            margin: 18px 0 20px;
+        }
+
+        .aba {
+            width: auto;
+            padding: 10px 14px;
+            background-color: transparent;
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-bottom: 3px solid transparent;
+            border-radius: 4px 4px 0 0;
+            margin-bottom: -2px;
+        }
+
+        .aba:hover {
+            background-color: #f1f5f9;
+        }
+
+        .aba--ativa,
+        .aba--ativa:hover {
+            color: #0066cc;
+            border-bottom-color: #0066cc;
+            background-color: transparent;
+        }
+
+        .contador-aba {
+            display: inline-block;
+            min-width: 18px;
+            margin-left: 6px;
+            padding: 1px 5px;
+            border-radius: 9px;
+            background-color: #c5221f;
+            color: #ffffff;
+            font-size: 11px;
+            line-height: 16px;
+        }
+
+        .subtitulo-painel {
+            color: #666;
+            font-size: 14px;
+            margin: 0 0 16px;
+        }
+
+        /* --- Campos de texto --- */
+
+        .campo-texto,
+        textarea.campo-texto {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        /* --- Botões auxiliares --- */
+
+        .botao-secundario,
+        .botao-neutro,
+        .botao-destaque {
+            width: auto;
+            padding: 9px 16px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: 1px solid transparent;
+        }
+
+        .botao-secundario {
+            background-color: #ffffff;
+            color: #0066cc;
+            border-color: #0066cc;
+        }
+
+        .botao-secundario:hover {
+            background-color: #eaf2fb;
+        }
+
+        .botao-neutro {
+            background-color: #eef2f7;
+            color: #333;
+            border-color: #ccc;
+        }
+
+        .botao-neutro:hover {
+            background-color: #e2e8f0;
+        }
+
+        .botao-destaque {
+            background-color: #e5a000;
+            color: #3b2b00;
+        }
+
+        .botao-destaque:hover {
+            background-color: #cf9000;
+        }
+
+        /* --- Gerenciamento de signatários --- */
+
+        .bloco-signatarios {
+            margin-top: 24px;
+        }
+
+        .bloco-titulo {
+            margin: 0;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .bloco-subtitulo {
+            margin: 2px 0 12px;
+            font-size: 12px;
+            color: #777;
+        }
+
+        .cartao-signatarios {
+            background-color: #f7f9fc;
+            border: 1px solid #e3e8ef;
+            border-radius: 6px;
+            padding: 16px;
+        }
+
+        .cartao-cabecalho {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .cartao-cabecalho-texto strong {
+            display: block;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .cartao-cabecalho-texto small {
+            color: #777;
+            font-size: 12px;
+        }
+
+        .signatario {
+            background-color: #ffffff;
+            border: 1px solid #e3e8ef;
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+
+        .signatario:last-child {
+            margin-bottom: 0;
+        }
+
+        .signatario-cabecalho {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .signatario-titulo {
+            font-size: 12px;
+            font-weight: bold;
+            color: #0066cc;
+        }
+
+        .link-remover {
+            width: auto;
+            padding: 0;
+            background: none;
+            border: none;
+            color: #c5221f;
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .link-remover:hover {
+            background: none;
+            text-decoration: underline;
+        }
+
+        .signatario-campos {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .campo-signatario {
+            position: relative;
+            flex: 1 1 220px;
+        }
+
+        .campo-signatario label {
+            font-size: 12px;
+            font-weight: normal;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .campo-signatario input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .campo-signatario input:focus {
+            outline: none;
+            border-color: #0066cc;
+            box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.15);
+        }
+
+        .obrigatorio {
+            color: #c5221f;
+        }
+
+        /* --- Autocompletar --- */
+
+        .sugestoes {
+            position: absolute;
+            z-index: 10;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin: 2px 0 0;
+            padding: 0;
+            list-style: none;
+            max-height: 230px;
+            overflow-y: auto;
+            background-color: #ffffff;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .sugestao {
+            display: flex;
+            flex-direction: column;
+            padding: 8px 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .sugestao:last-child {
+            border-bottom: none;
+        }
+
+        .sugestao:hover,
+        .sugestao--ativa {
+            background-color: #eef4fc;
+        }
+
+        .sugestao-nome {
+            font-size: 13px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .sugestao-detalhe {
+            font-size: 11px;
+            color: #777;
+        }
+
+        .acoes-signatarios {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        /* --- Lista de documentos (pendentes e minhas solicitações) --- */
+
+        .lista-documentos {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .lista-vazia {
+            color: #777;
+            font-size: 14px;
+            font-style: italic;
+            margin: 0;
+            padding: 14px;
+            background-color: #f7f9fc;
+            border: 1px dashed #d5dde8;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .documento {
+            border: 1px solid #e3e8ef;
+            border-radius: 6px;
+            padding: 14px 16px;
+            background-color: #ffffff;
+        }
+
+        .documento-cabecalho {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .documento-detalhe {
+            color: #777;
+            font-size: 12px;
+        }
+
+        .documento-mensagem {
+            margin: 10px 0 0;
+            font-size: 13px;
+            color: #555;
+            font-style: italic;
+        }
+
+        .selo {
+            flex-shrink: 0;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .selo--pendente {
+            background-color: #fff4d6;
+            color: #8a5a00;
+        }
+
+        .selo--concluido {
+            background-color: #e6f4ea;
+            color: #137333;
+        }
+
+        .signatarios-status {
+            list-style: none;
+            margin: 12px 0 0;
+            padding: 0;
+            font-size: 13px;
+        }
+
+        .signatarios-status li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 3px 0;
+        }
+
+        .ponto {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .ponto--assinado {
+            background-color: #137333;
+        }
+
+        .ponto--pendente {
+            background-color: #d9a400;
+        }
+
+        .signatario-nome {
+            color: #333;
+        }
+
+        .signatario-detalhe {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .documento-acoes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .botao-voltar {
+            margin-bottom: 12px;
+        }
+
+        .titulo-pendente {
+            font-weight: bold;
+            color: #333;
+            margin: 0 0 12px;
+        }
+
+        .resultado-area {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+        }

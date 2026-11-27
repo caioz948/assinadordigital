@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assinador Digital</title>
+    <link rel="stylesheet" href="/css/index.css">
+</head>
+<body>
+
+<div class="container" id="container">
+    <div class="barra-usuario">
+        <span id="usuarioLogado" class="usuario-logado"></span>
+        <div class="barra-acoes">
+            <button type="button" id="btnNotificacoes" class="botao-sino"
+                    title="Documentos aguardando a sua assinatura">
+                <span aria-hidden="true">&#128276;</span>
+                <span id="badgeNotificacoes" class="badge-notificacao" hidden>0</span>
+            </button>
+            <button type="button" id="btnSair" class="botao-sair">Sair</button>
+        </div>
+    </div>
+
+    <h2>Assinador Digital</h2>
+    <p class="subtitulo">Assine documentos PDF ou convide outras pessoas para assinar</p>
+
+    <nav class="abas" id="abas">
+        <button type="button" class="aba aba--ativa" data-painel="painelAssinar">Assinar agora</button>
+        <button type="button" class="aba" data-painel="painelSolicitar">Solicitar assinaturas</button>
+        <button type="button" class="aba" data-painel="painelPendentes">
+            Pendentes<span id="contadorPendentes" class="contador-aba" hidden>0</span>
+        </button>
+        <button type="button" class="aba" data-painel="painelMinhas">Minhas solicitações</button>
+    </nav>
+
+    <!-- ----------------------------------------------------------------
+         Aba 1: assinatura individual (fluxo das sprints anteriores)
+         ---------------------------------------------------------------- -->
+    <section id="painelAssinar" class="painel">
+        <form id="uploadForm">
+            <div class="form-group">
+                <label for="arquivo">Selecione o arquivo PDF:</label>
+                <input type="file" id="arquivo" name="arquivo" accept=".pdf" required>
+            </div>
+
+            <div class="botoes-acao">
+                <button type="button" id="btnCarregarAssinar">Assinar PDF</button>
+                <button type="button" id="btnVerificarAssinatura">Verificar Assinatura</button>
+            </div>
+        </form>
+
+        <div id="resultado"></div>
+
+        <div id="areaAssinatura" hidden>
+            <div id="areaPreview" class="area-preview" hidden>
+                <p class="preview-dica">Arraste e redimensione a etiqueta para posicionar a assinatura.</p>
+
+                <div class="preview-navegacao">
+                    <button type="button" id="botaoPaginaAnterior" class="botao-navegacao">&lt;</button>
+                    <span id="indicadorPagina" class="indicador-pagina">Página 1 de 1</span>
+                    <button type="button" id="botaoProximaPagina" class="botao-navegacao">&gt;</button>
+                </div>
+
+                <div id="previewContainer" class="preview-container">
+                    <canvas id="previewCanvas"></canvas>
+                    <div id="etiquetaArrastavel" class="etiqueta-arrastavel">
+                        <span class="etiqueta-texto">Assinatura</span>
+                        <div id="alcaRedimensionar" class="alca-redimensionar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="btnAssinar" class="botao-assinar">Confirmar e Assinar PDF</button>
+        </div>
+    </section>
+
+    <!-- ----------------------------------------------------------------
+         Aba 2: solicitar assinaturas (múltiplos signatários)
+         ---------------------------------------------------------------- -->
+    <section id="painelSolicitar" class="painel" hidden>
+        <div class="form-group">
+            <label for="arquivoSolicitacao">Selecione o arquivo PDF:</label>
+            <input type="file" id="arquivoSolicitacao" accept=".pdf" required>
+        </div>
+
+        <div class="form-group">
+            <label for="tituloSolicitacao">Título do documento (opcional):</label>
+            <input type="text" id="tituloSolicitacao" class="campo-texto"
+                   placeholder="Ex.: Ata da reunião de 03/11/2026">
+        </div>
+
+        <div class="form-group">
+            <label for="mensagemSolicitacao">Mensagem aos signatários (opcional):</label>
+            <textarea id="mensagemSolicitacao" class="campo-texto" rows="2"
+                      placeholder="Escreva um recado que será enviado no e-mail do convite."></textarea>
+        </div>
+
+        <div class="bloco-signatarios">
+            <h3 class="bloco-titulo">Gerenciamento de Signatários</h3>
+            <p class="bloco-subtitulo">Defina os usuários responsáveis por assinar</p>
+
+            <div class="cartao-signatarios">
+                <div class="cartao-cabecalho">
+                    <div class="cartao-cabecalho-texto">
+                        <strong>Lista de Signatários</strong>
+                        <small>Busque pelo nome para preencher os dados do usuário</small>
+                    </div>
+                    <button type="button" id="btnAdicionarSignatario" class="botao-secundario">
+                        + Adicionar Signatário
+                    </button>
+                </div>
+
+                <div id="listaSignatarios" class="lista-signatarios"></div>
+            </div>
+
+            <div class="acoes-signatarios">
+                <button type="button" id="btnCancelarSolicitacao" class="botao-neutro">Cancelar</button>
+                <button type="button" id="btnSalvarSignatarios" class="botao-destaque">Salvar Signatários</button>
+            </div>
+        </div>
+
+        <div id="resultadoSolicitacao" class="resultado-area"></div>
+    </section>
+
+    <!-- ----------------------------------------------------------------
+         Aba 3: painel de notificações (documentos aguardando o usuário)
+         ---------------------------------------------------------------- -->
+    <section id="painelPendentes" class="painel" hidden>
+        <p class="subtitulo-painel">Documentos em que você foi convidado a assinar.</p>
+
+        <div id="listaPendentes" class="lista-documentos"></div>
+
+        <div id="areaAssinaturaPendente" hidden>
+            <button type="button" id="btnVoltarPendentes" class="botao-neutro botao-voltar">
+                &larr; Voltar à lista
+            </button>
+            <p id="tituloPendente" class="titulo-pendente"></p>
+
+            <div id="areaPreviewPendente" class="area-preview" hidden>
+                <p class="preview-dica">Arraste e redimensione a etiqueta para posicionar a sua assinatura.</p>
+
+                <div class="preview-navegacao">
+                    <button type="button" id="botaoPaginaAnteriorPendente" class="botao-navegacao">&lt;</button>
+                    <span id="indicadorPaginaPendente" class="indicador-pagina">Página 1 de 1</span>
+                    <button type="button" id="botaoProximaPaginaPendente" class="botao-navegacao">&gt;</button>
+                </div>
+
+                <div id="previewContainerPendente" class="preview-container">
+                    <canvas id="previewCanvasPendente"></canvas>
+                    <div id="etiquetaPendente" class="etiqueta-arrastavel">
+                        <span class="etiqueta-texto">Assinatura</span>
+                        <div id="alcaPendente" class="alca-redimensionar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="btnConfirmarAssinaturaPendente" class="botao-assinar">
+                Confirmar e Assinar
+            </button>
+        </div>
+
+        <div id="resultadoPendentes" class="resultado-area"></div>
+    </section>
+
+    <!-- ----------------------------------------------------------------
+         Aba 4: solicitações criadas pelo usuário
+         ---------------------------------------------------------------- -->
+    <section id="painelMinhas" class="painel" hidden>
+        <p class="subtitulo-painel">Solicitações que você criou e o andamento das assinaturas.</p>
+
+        <div id="listaMinhas" class="lista-documentos"></div>
+        <div id="resultadoMinhas" class="resultado-area"></div>
+    </section>
+
+</div>
+
+<script type="module" src="/js/index.js"></script>
+
+</body>
+</html>
