@@ -44,6 +44,8 @@ está em [`docs/Documentacao-Tecnica.pdf`](docs/Documentacao-Tecnica.pdf).
   página no navegador para o usuário posicionar a etiqueta antes de assinar;
   vendorizado localmente em `static/vendor/pdfjs/` (sem depender de CDN em
   runtime)
+- Fontes Oswald e Noto Sans (SIL Open Font License 1.1), servidas localmente
+  em `static/css/fonts/`
 
 ## 2. Requisitos
 
@@ -125,18 +127,38 @@ src/main/resources/
 ├── certs/dev-keystore.p12             # certificado de DESENVOLVIMENTO (fake, sem valor jurídico)
 └── static/
     ├── login.html                     # página de login (pública)
-    ├── index.html                     # página inicial, em abas: assinar, solicitar, pendentes e minhas solicitações
-    ├── css/index.css, css/login.css
+    ├── index.html                     # página principal com menu lateral: início, assinar, solicitar,
+    │                                  # pendentes, minhas solicitações e verificar assinatura
+    ├── css/tema.css                   # identidade visual: paleta UTFPR/TSI, tipografia e componentes base
+    ├── css/index.css, css/login.css   # estilos de cada página (usam os tokens de tema.css)
+    ├── css/fonts/                     # Oswald e Noto Sans (woff2, sem depender de CDN)
+    ├── img/logo-utfpr.png, img/ilustracao-assinatura.svg
     ├── js/login.js                    # envia as credenciais para POST /login
-    ├── js/index.js                    # abas, barra do usuário e assinatura individual
+    ├── js/index.js                    # navegação, resumo do início, usuário, assinatura e verificação
     ├── js/api.js                      # chamadas à API (token CSRF, sessão expirada, download)
     ├── js/preview.js                  # editor visual de posicionamento da etiqueta (PDF.js)
     ├── js/signatarios.js              # "Gerenciamento de Signatários" + autocompletar
     ├── js/solicitacoes.js             # criação, painel de notificações e acompanhamento
     └── vendor/pdfjs/                  # PDF.js vendorizado
-
-
 ```
+
+### Identidade visual
+
+A paleta segue o site do curso de TSI da UTFPR-TD
+(<https://tsi.td.utfpr.edu.br/docentes>) e fica centralizada em variáveis CSS
+em `static/css/tema.css`:
+
+| Cor | Hex | Uso |
+|-----|-----|-----|
+| Grafite | `#232323` | menu lateral, botões principais, rodapé |
+| Amarelo UTFPR | `#FECB29` | faixa superior, item ativo do menu, botões de destaque |
+| Texto | `#444444` | corpo do texto |
+| Petróleo | `#5A8B9F` | links e ícones de apoio |
+| Celeste | `#AEDAEC` | realces informativos |
+
+Títulos e menu usam **Oswald** (caixa alta no menu), e o texto usa **Noto Sans**,
+as mesmas fontes do site do curso.
+
 
 Fluxos:
 

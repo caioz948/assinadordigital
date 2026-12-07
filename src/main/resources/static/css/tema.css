@@ -1,0 +1,193 @@
+/* ==========================================================================
+   Identidade visual - Assinador Digital UTFPR
+   --------------------------------------------------------------------------
+   Paleta e tipografia derivadas do site do curso de TSI da UTFPR-TD
+   (https://tsi.td.utfpr.edu.br/docentes):
+     - grafite  #232323  barra de navegação e rodapé
+     - amarelo  #FECB29  faixa superior, destaque e hover do menu
+     - texto    #444444  parágrafos
+     - links    #5A8B9F  (hover #AEDAEC)
+     - Oswald (títulos e menu, em caixa alta) + Noto Sans (texto)
+   As fontes são servidas localmente (css/fonts/), sem depender de CDN.
+   ========================================================================== */
+
+@font-face {
+    font-family: 'Noto Sans';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('/css/fonts/noto-sans-latin.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Oswald';
+    font-style: normal;
+    font-weight: 200 700;
+    font-display: swap;
+    src: url('/css/fonts/oswald-latin.woff2') format('woff2');
+}
+
+:root {
+    /* Cores institucionais */
+    --utfpr-grafite: #232323;
+    --utfpr-grafite-claro: #2f2f2f;
+    --utfpr-grafite-borda: #3a3a3a;
+    --utfpr-amarelo: #fecb29;
+    --utfpr-amarelo-escuro: #e5b300;
+    --utfpr-amarelo-suave: #fff6d6;
+    --utfpr-petroleo: #5a8b9f;
+    --utfpr-petroleo-escuro: #3f6b7d;
+    --utfpr-celeste: #aedaec;
+    --utfpr-celeste-suave: #eaf5fa;
+
+    /* Neutros */
+    --cor-texto: #444444;
+    --cor-titulo: #232323;
+    --cor-texto-suave: #6b6b6b;
+    --cor-fundo: #f3f4f2;
+    --cor-superficie: #ffffff;
+    --cor-superficie-alt: #f9fafb;
+    --cor-borda: #dddddd;
+    --cor-borda-suave: #ebebeb;
+
+    /* Estados */
+    --cor-sucesso: #1e7a46;
+    --cor-sucesso-fundo: #e8f5ec;
+    --cor-sucesso-borda: #b9dfc6;
+    --cor-erro: #b3261e;
+    --cor-erro-fundo: #fcebea;
+    --cor-erro-borda: #f2c4c1;
+    --cor-alerta-texto: #7a5800;
+
+    /* Tipografia */
+    --fonte-texto: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+    --fonte-titulo: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+
+    /* Forma */
+    --raio: 6px;
+    --raio-grande: 10px;
+    --sombra-cartao: 0 1px 2px rgba(35, 35, 35, 0.06), 0 2px 8px rgba(35, 35, 35, 0.05);
+    --sombra-flutuante: 0 8px 24px rgba(35, 35, 35, 0.14);
+    --foco: 0 0 0 3px rgba(254, 203, 41, 0.45);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fonte-texto);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--cor-texto);
+    background-color: var(--cor-fundo);
+    font-feature-settings: 'pnum' on, 'lnum' on;
+}
+
+h1, h2, h3 {
+    font-family: var(--fonte-titulo);
+    font-weight: 500;
+    color: var(--cor-titulo);
+    line-height: 1.25;
+}
+
+a {
+    color: var(--utfpr-petroleo);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--utfpr-petroleo-escuro);
+    text-decoration: underline;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.icone {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* --- Campos ------------------------------------------------------------ */
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio);
+    background-color: var(--cor-superficie);
+    color: var(--cor-titulo);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+textarea:focus {
+    outline: none;
+    border-color: var(--utfpr-amarelo-escuro);
+    box-shadow: var(--foco);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9a9a9a;
+}
+
+/* --- Botões ------------------------------------------------------------ */
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: none;
+    box-shadow: var(--foco);
+}
+
+.botao-primario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: var(--raio);
+    background-color: var(--utfpr-grafite);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    transition: background-color 0.15s;
+}
+
+.botao-primario:hover {
+    background-color: #000000;
+}
+
+.botao-primario:disabled,
+.botao-primario:disabled:hover {
+    background-color: #9a9a9a;
+    cursor: not-allowed;
+}

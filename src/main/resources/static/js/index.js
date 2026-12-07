@@ -6,13 +6,18 @@ const containerEl = document.getElementById('container');
 const form = document.getElementById('uploadForm');
 const arquivoInput = document.getElementById('arquivo');
 const btnCarregarAssinar = document.getElementById('btnCarregarAssinar');
-const btnVerificarAssinatura = document.getElementById('btnVerificarAssinatura');
 const divResultado = document.getElementById('resultado');
+
+const arquivoVerificacao = document.getElementById('arquivoVerificacao');
+const btnVerificarAssinatura = document.getElementById('btnVerificarAssinatura');
+const divResultadoVerificacao = document.getElementById('resultadoVerificacao');
 
 const areaAssinatura = document.getElementById('areaAssinatura');
 const btnAssinar = document.getElementById('btnAssinar');
 
 const usuarioLogadoEl = document.getElementById('usuarioLogado');
+const usuarioPapelEl = document.getElementById('usuarioPapel');
+const avatarUsuarioEl = document.getElementById('avatarUsuario');
 const btnSair = document.getElementById('btnSair');
 const btnNotificacoes = document.getElementById('btnNotificacoes');
 
@@ -30,34 +35,137 @@ const editor = criarEditorPosicao({
 });
 
 // ---------------------------------------------------------------------------
-// Navegação entre as abas
+// Navegação pela barra lateral
 // ---------------------------------------------------------------------------
 
 const abas = [...document.querySelectorAll('#abas .aba')];
 const paineis = [...document.querySelectorAll('.painel')];
+const trilhaAtualEl = document.getElementById('trilhaAtual');
 
 function irParaAba(idPainel) {
-	abas.forEach(aba => aba.classList.toggle('aba--ativa', aba.dataset.painel === idPainel));
+	abas.forEach(aba => {
+		const ativa = aba.dataset.painel === idPainel;
+		aba.classList.toggle('aba--ativa', ativa);
+		if (ativa) {
+			aba.setAttribute('aria-current', 'page');
+			trilhaAtualEl.textContent = aba.dataset.titulo;
+			document.title = aba.dataset.titulo + ' - Assinador Digital UTFPR';
+		} else {
+			aba.removeAttribute('aria-current');
+		}
+	});
 	paineis.forEach(painel => {
 		painel.hidden = painel.id !== idPainel;
 	});
+	window.scrollTo(0, 0);
 }
 
-abas.forEach(aba => aba.addEventListener('click', () => {
-	irParaAba(aba.dataset.painel);
-	if (aba.dataset.painel === 'painelPendentes') {
+/** Abre um painel e recarrega os dados que ele exibe. */
+function abrirPainel(idPainel) {
+	irParaAba(idPainel);
+	if (idPainel === 'painelPendentes') {
 		solicitacoes.atualizarPendentes();
-	} else if (aba.dataset.painel === 'painelMinhas') {
+	} else if (idPainel === 'painelMinhas') {
+		solicitacoes.carregarMinhas();
+	} else if (idPainel === 'painelInicio') {
+		solicitacoes.atualizarPendentes();
 		solicitacoes.carregarMinhas();
 	}
-}));
+}
 
-const solicitacoes = iniciarSolicitacoes({ irParaAba });
+abas.forEach(aba => aba.addEventListener('click', () => abrirPainel(aba.dataset.painel)));
 
-btnNotificacoes.addEventListener('click', () => {
-	irParaAba('painelPendentes');
-	solicitacoes.atualizarPendentes();
+// Botões e atalhos do conteúdo que levam a outro painel (data-ir="idPainel")
+document.querySelectorAll('[data-ir]').forEach(botao => {
+	botao.addEventListener('click', () => abrirPainel(botao.dataset.ir));
 });
+
+// ---------------------------------------------------------------------------
+// Início: resumo das solicitações
+// ---------------------------------------------------------------------------
+
+const statPendentes = document.getElementById('statPendentes');
+const statAndamento = document.getElementById('statAndamento');
+const statConcluidas = document.getElementById('statConcluidas');
+const resumoPendentes = document.getElementById('resumoPendentes');
+const MAXIMO_RESUMO = 3;
+
+function criarIcone(nome) {
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+	svg.setAttribute('class', 'icone');
+	svg.setAttribute('aria-hidden', 'true');
+	const uso = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+	uso.setAttribute('href', '#i-' + nome);
+	svg.appendChild(uso);
+	return svg;
+}
+
+function renderizarResumoPendentes(pendentes) {
+	statPendentes.textContent = pendentes.length;
+
+	if (pendentes.length === 0) {
+		const vazio = document.createElement('div');
+		vazio.className = 'resumo-vazio';
+		const titulo = document.createElement('strong');
+		titulo.textContent = 'Nenhuma assinatura pendente';
+		const texto = document.createElement('span');
+		texto.textContent = 'Não há documentos aguardando a sua assinatura.';
+		vazio.append(criarIcone('concluido'), titulo, texto);
+		resumoPendentes.replaceChildren(vazio);
+		return;
+	}
+
+	resumoPendentes.replaceChildren(...pendentes.slice(0, MAXIMO_RESUMO).map(solicitacao => {
+		const item = document.createElement('div');
+		item.className = 'resumo-item';
+
+		const textos = document.createElement('div');
+		textos.className = 'resumo-item-texto';
+		const titulo = document.createElement('strong');
+		titulo.textContent = solicitacao.titulo || solicitacao.nomeArquivo;
+		titulo.title = titulo.textContent;
+		const detalhe = document.createElement('small');
+		detalhe.textContent = `Enviado por ${solicitacao.solicitanteNome} em ${solicitacao.criadoEm}`;
+		textos.append(titulo, detalhe);
+
+		const botao = document.createElement('button');
+		botao.type = 'button';
+		botao.className = 'botao-destaque';
+		botao.textContent = 'Assinar';
+		botao.addEventListener('click', () => {
+			irParaAba('painelPendentes');
+			solicitacoes.abrirAssinatura(solicitacao);
+		});
+
+		item.append(criarIcone('documento'), textos, botao);
+		return item;
+	}));
+}
+
+function renderizarResumoMinhas(minhas) {
+	const concluidas = minhas.filter(solicitacao => solicitacao.status === 'CONCLUIDA').length;
+	statConcluidas.textContent = concluidas;
+	statAndamento.textContent = minhas.length - concluidas;
+}
+
+function atualizarResumo({ pendentes, minhas }) {
+	if (pendentes) {
+		renderizarResumoPendentes(pendentes);
+	}
+	if (minhas) {
+		renderizarResumoMinhas(minhas);
+	}
+}
+
+const solicitacoes = iniciarSolicitacoes({ irParaAba, aoAtualizar: atualizarResumo });
+
+btnNotificacoes.addEventListener('click', () => abrirPainel('painelPendentes'));
+
+// Destino vindo da tela de login (atalho "Validar assinatura")
+if (window.location.hash === '#verificar') {
+	irParaAba('painelVerificar');
+	history.replaceState(null, '', window.location.pathname);
+}
 
 // ---------------------------------------------------------------------------
 // Barra do usuário
@@ -75,10 +183,18 @@ function criarLinha(rotulo, valor) {
 	return linha;
 }
 
+function mostrarResultadoEm(area, classe, ...linhas) {
+	area.className = area === divResultado ? classe : 'resultado-area ' + classe;
+	area.replaceChildren(...linhas);
+	area.style.display = 'block';
+}
+
 function mostrarResultado(classe, ...linhas) {
-	divResultado.className = classe;
-	divResultado.replaceChildren(...linhas);
-	divResultado.style.display = 'block';
+	mostrarResultadoEm(divResultado, classe, ...linhas);
+}
+
+function mostrarVerificacao(classe, ...linhas) {
+	mostrarResultadoEm(divResultadoVerificacao, classe, ...linhas);
 }
 
 function esconderResultado() {
@@ -97,9 +213,12 @@ async function carregarUsuarioLogado() {
 			return;
 		}
 		const usuario = await resposta.json();
-		usuarioLogadoEl.textContent = '👤 ' + (usuario.nome || usuario.username);
+		const nome = usuario.nome || usuario.username;
+		usuarioLogadoEl.textContent = nome;
 		usuarioLogadoEl.title = [usuario.email, usuario.papel, usuario.unidadeOrganizacional]
 			.filter(Boolean).join(' • ');
+		usuarioPapelEl.textContent = usuario.papel || usuario.unidadeOrganizacional || '';
+		avatarUsuarioEl.textContent = iniciais(nome);
 	} catch (erro) {
 	}
 }
@@ -112,6 +231,16 @@ btnSair.addEventListener('click', async () => {
 		window.location.replace('/login.html?sair');
 	}
 });
+
+function iniciais(nome) {
+	const partes = (nome || '').trim().split(/\s+/).filter(Boolean);
+	if (partes.length === 0) {
+		return '?';
+	}
+	const primeira = partes[0][0];
+	const ultima = partes.length > 1 ? partes[partes.length - 1][0] : '';
+	return (primeira + ultima).toUpperCase();
+}
 
 carregarUsuarioLogado();
 
@@ -183,15 +312,19 @@ btnCarregarAssinar.addEventListener('click', async () => {
 });
 
 // Ação 2: verificar as assinaturas já existentes em um PDF
+arquivoVerificacao.addEventListener('change', () => {
+	divResultadoVerificacao.style.display = 'none';
+	divResultadoVerificacao.replaceChildren();
+});
+
 btnVerificarAssinatura.addEventListener('click', async () => {
-	const arquivo = arquivoInput.files[0];
+	const arquivo = arquivoVerificacao.files[0];
 	if (!arquivo) {
-		mostrarErro('Por favor, selecione um arquivo PDF para verificar.');
+		mostrarVerificacao('erro', criarLinha('❌ Erro:', 'Por favor, selecione um arquivo PDF para verificar.'));
 		return;
 	}
 
-	limparAssinatura();
-	esconderResultado();
+	divResultadoVerificacao.style.display = 'none';
 	btnVerificarAssinatura.disabled = true;
 	btnVerificarAssinatura.textContent = 'Verificando...';
 
@@ -205,14 +338,14 @@ btnVerificarAssinatura.addEventListener('click', async () => {
 		});
 
 		if (!resposta.ok) {
-			mostrarErro(await lerMensagemErro(resposta, 'Não foi possível verificar as assinaturas do arquivo.'));
+			mostrarVerificacao('erro', criarLinha('❌ Erro:', await lerMensagemErro(resposta, 'Não foi possível verificar as assinaturas do arquivo.')));
 			return;
 		}
 
 		const assinaturas = await resposta.json();
 
 		if (!assinaturas || assinaturas.length === 0) {
-			mostrarResultado('erro',
+			mostrarVerificacao('erro',
 				criarLinha('⚠️ Atenção:', 'Este documento NÃO possui nenhuma assinatura digital.'),
 				document.createElement('br'),
 				criarLinha('Detalhe:', 'O arquivo enviado não contém blocos de assinatura válidos.')
@@ -239,9 +372,9 @@ btnVerificarAssinatura.addEventListener('click', async () => {
 		});
 
 		if (todasValidas) {
-			mostrarResultado('sucesso', ...elementosResultado);
+			mostrarVerificacao('sucesso', ...elementosResultado);
 		} else {
-			mostrarResultado('erro',
+			mostrarVerificacao('erro',
 				criarLinha('❌ Alerta de Integridade:', 'O documento foi modificado após ser assinado ou contém assinaturas corrompidas!'),
 				document.createElement('br'),
 				...elementosResultado
@@ -249,7 +382,7 @@ btnVerificarAssinatura.addEventListener('click', async () => {
 		}
 
 	} catch (erro) {
-		mostrarResultado('erro', criarLinha('❌ Erro de Conexão:', 'Não foi possível conectar ao servidor para verificação.'));
+		mostrarVerificacao('erro', criarLinha('❌ Erro de Conexão:', 'Não foi possível conectar ao servidor para verificação.'));
 	} finally {
 		btnVerificarAssinatura.disabled = false;
 		btnVerificarAssinatura.textContent = 'Verificar Assinatura';

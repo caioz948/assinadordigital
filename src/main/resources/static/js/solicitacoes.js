@@ -9,7 +9,7 @@ const INTERVALO_ATUALIZACAO_MS = 60000;
  * notificações (documentos aguardando a assinatura do usuário) e
  * acompanhamento das solicitações criadas.
  */
-export function iniciarSolicitacoes({ irParaAba }) {
+export function iniciarSolicitacoes({ irParaAba, aoAtualizar = () => {} }) {
 	// --- Aba "Solicitar assinaturas" -------------------------------------
 	const arquivoSolicitacao = document.getElementById('arquivoSolicitacao');
 	const tituloSolicitacao = document.getElementById('tituloSolicitacao');
@@ -126,7 +126,7 @@ export function iniciarSolicitacoes({ irParaAba }) {
 			mostrarMensagem(resultadoSolicitacao, 'sucesso',
 				`✅ Solicitação criada: ${solicitacao.totalSignatarios} signatário(s) foram convidados a assinar.`,
 				'O documento ficará guardado no servidor até que todos assinem.',
-				'Acompanhe o andamento na aba "Minhas solicitações".');
+				'Acompanhe o andamento em "Minhas solicitações".');
 
 			await Promise.all([atualizarPendentes(), carregarMinhas()]);
 		} catch (erro) {
@@ -251,6 +251,7 @@ export function iniciarSolicitacoes({ irParaAba }) {
 
 			const pendentes = await resposta.json();
 			atualizarContadores(pendentes.length);
+			aoAtualizar({ pendentes });
 
 			if (pendentes.length === 0) {
 				mostrarVazio(listaPendentes, 'Nenhum documento aguardando a sua assinatura.');
@@ -405,6 +406,7 @@ export function iniciarSolicitacoes({ irParaAba }) {
 			}
 
 			const solicitacoes = await resposta.json();
+			aoAtualizar({ minhas: solicitacoes });
 			if (solicitacoes.length === 0) {
 				mostrarVazio(listaMinhas, 'Você ainda não criou solicitações de assinatura.');
 				return;
@@ -458,5 +460,5 @@ export function iniciarSolicitacoes({ irParaAba }) {
 	carregarMinhas();
 	setInterval(atualizarPendentes, INTERVALO_ATUALIZACAO_MS);
 
-	return { atualizarPendentes, carregarMinhas };
+	return { atualizarPendentes, carregarMinhas, abrirAssinatura };
 }

@@ -16,6 +16,20 @@ function mostrarMensagem(texto, classe = '') {
 	divMensagem.hidden = false;
 }
 
+// "Validar assinatura": a verificação exige login, então o atalho guarda o
+// destino no fragmento (#verificar) e o repassa à página principal após entrar.
+const avisoValidar = document.getElementById('avisoValidar');
+
+function atualizarAvisoValidar() {
+	avisoValidar.hidden = window.location.hash !== '#verificar';
+	if (!avisoValidar.hidden) {
+		usernameInput.focus();
+	}
+}
+
+window.addEventListener('hashchange', atualizarAvisoValidar);
+atualizarAvisoValidar();
+
 const parametros = new URLSearchParams(window.location.search);
 if (parametros.has('sair')) {
 	mostrarMensagem('Você saiu do sistema.', 'info');
@@ -55,7 +69,8 @@ form.addEventListener('submit', async (evento) => {
 			return;
 		}
 
-		window.location.replace(dados.redirecionar || '/');
+		const destino = window.location.hash === '#verificar' ? '#verificar' : '';
+		window.location.replace((dados.redirecionar || '/') + destino);
 	} catch (erro) {
 		mostrarMensagem('Não foi possível conectar ao servidor.');
 	} finally {

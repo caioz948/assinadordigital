@@ -3,39 +3,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Assinador Digital</title>
+    <title>Login - Assinador UTFPR</title>
+    <link rel="stylesheet" href="/css/tema.css">
     <link rel="stylesheet" href="/css/login.css">
 </head>
 <body>
 
-<main class="login-card">
-    <div class="logo">
-        <img src="/img/logo-utfpr.png" alt="UTFPR - Universidade Tecnológica Federal do Paraná" class="logo-imagem">
-        <span class="logo-sistema">Assinador Digital</span>
-    </div>
+<div class="faixa-institucional"></div>
 
-    <h1>Login de Usuário</h1>
+<main class="login">
+    <section class="login-conteudo">
+        <h1 class="login-titulo">Assinador <span>UTFPR</span></h1>
+        <p class="login-descricao">
+            O Assinador Digital UTFPR moderniza a assinatura eletrônica de documentos,
+            permitindo assiná-los de forma simples, segura e eficiente.
+        </p>
 
-    <form id="loginForm" novalidate>
-        <div class="form-group">
-            <label for="username">Usuário:</label>
-            <input type="text" id="username" name="username" autocomplete="username"
-                   placeholder="e-mail institucional, usuário ou RA" required autofocus>
-            <p class="dica-campo">Servidores e professores: e-mail ou usuário. Alunos: RA ou usuário (a + RA).</p>
+        <div class="login-card">
+            <h2>Acesso ao sistema</h2>
+
+            <div id="avisoValidar" class="aviso-validar" hidden>
+                Entre com o seu usuário institucional para validar a assinatura de um documento.
+            </div>
+
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" name="username" autocomplete="username"
+                           placeholder="e-mail institucional, usuário ou RA" required autofocus>
+                    <p class="dica-campo">Servidores e professores: e-mail ou usuário. Alunos: RA ou usuário (a + RA).</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+
+                <div id="mensagem" class="mensagem" role="alert" hidden></div>
+
+                <button type="submit" id="btnEntrar" class="botao-primario botao-entrar">Entrar</button>
+            </form>
         </div>
 
-        <div class="form-group">
-            <label for="password">Senha:</label>
-            <input type="password" id="password" name="password" autocomplete="current-password" required>
-        </div>
+        <footer class="login-rodape">
+            <img src="/img/logo-utfpr.png" alt="UTFPR - Universidade Tecnológica Federal do Paraná" class="login-logo">
+            <p>
+                Curso Superior de Tecnologia em Sistemas para Internet (TSI)<br>
+                Universidade Tecnológica Federal do Paraná - Campus Toledo (UTFPR-TD)<br>
+                Laboratório de Desenvolvimento de Software para Transformação Digital (LDS.td)
+            </p>
+        </footer>
+    </section>
 
-        <div id="mensagem" class="mensagem" role="alert" hidden></div>
+    <aside class="login-ilustracao">
+        <img src="/img/ilustracao-assinatura.svg" alt="" class="ilustracao">
 
-        <button type="submit" id="btnEntrar">Entrar</button>
-    </form>
-
-    <p class="rodape">Acesso restrito à comunidade acadêmica da UTFPR (alunos, professores e servidores).</p>
+        <a href="#verificar" id="linkValidar" class="link-validar">
+            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>
+            </svg>
+            <span>
+                <strong>Validar assinatura</strong>
+                <small>Clique aqui para validar a assinatura de documentos</small>
+            </span>
+        </a>
+    </aside>
 </main>
+
+<p class="login-acesso-restrito">Acesso restrito à comunidade acadêmica da UTFPR (alunos, professores e servidores).</p>
 
 <script src="/js/login.js"></script>
 

@@ -3,175 +3,368 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assinador Digital</title>
+    <title>Assinador Digital - UTFPR</title>
+    <link rel="stylesheet" href="/css/tema.css">
     <link rel="stylesheet" href="/css/index.css">
 </head>
 <body>
 
-<div class="container" id="container">
-    <div class="barra-usuario">
-        <span id="usuarioLogado" class="usuario-logado"></span>
-        <div class="barra-acoes">
+<!-- Ícones (traço simples, herdam a cor do texto) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none">
+    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></symbol>
+    <symbol id="i-assinar" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M14 3v5h5"/><path d="M19 8v3"/><path d="M15.5 20.5l5-5a1.6 1.6 0 0 0-2.3-2.3l-5 5-.7 3z"/></symbol>
+    <symbol id="i-solicitar" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6"/><path d="M16 11h6"/></symbol>
+    <symbol id="i-pendentes" viewBox="0 0 24 24"><path d="M3 13l2.5-8h13L21 13"/><path d="M3 13v6h18v-6h-5.5l-1.5 2.5h-4L8.5 13z"/></symbol>
+    <symbol id="i-minhas" viewBox="0 0 24 24"><path d="M9 5h11"/><path d="M9 12h11"/><path d="M9 19h11"/><path d="M4 5l1 1 2-2"/><path d="M4 12l1 1 2-2"/><path d="M4 19l1 1 2-2"/></symbol>
+    <symbol id="i-verificar" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.3 8-8 9-4.7-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/></symbol>
+    <symbol id="i-sino" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+    <symbol id="i-concluido" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-raio" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+</svg>
+
+<div class="aplicacao">
+
+    <!-- ================================================================
+         Barra lateral
+         ================================================================ -->
+    <aside class="barra-lateral">
+        <div class="marca">
+            <span class="marca-sigla">UTFPR</span>
+            <span class="marca-sistema">Assinador Digital</span>
+        </div>
+
+        <nav class="menu" id="abas" aria-label="Menu principal">
+            <button type="button" class="aba aba--ativa" data-painel="painelInicio" data-titulo="Início">
+                <svg class="icone"><use href="#i-inicio"/></svg><span>Início</span>
+            </button>
+            <button type="button" class="aba" data-painel="painelAssinar" data-titulo="Assinar documento">
+                <svg class="icone"><use href="#i-assinar"/></svg><span>Assinar documento</span>
+            </button>
+            <button type="button" class="aba" data-painel="painelSolicitar" data-titulo="Solicitar assinaturas">
+                <svg class="icone"><use href="#i-solicitar"/></svg><span>Solicitar assinaturas</span>
+            </button>
+            <button type="button" class="aba" data-painel="painelPendentes" data-titulo="Pendentes">
+                <svg class="icone"><use href="#i-pendentes"/></svg><span>Pendentes</span>
+                <span id="contadorPendentes" class="contador-aba" hidden>0</span>
+            </button>
+            <button type="button" class="aba" data-painel="painelMinhas" data-titulo="Minhas solicitações">
+                <svg class="icone"><use href="#i-minhas"/></svg><span>Minhas solicitações</span>
+            </button>
+            <button type="button" class="aba" data-painel="painelVerificar" data-titulo="Verificar assinatura">
+                <svg class="icone"><use href="#i-verificar"/></svg><span>Verificar assinatura</span>
+            </button>
+        </nav>
+
+        <div class="usuario">
+            <div class="usuario-info">
+                <span id="avatarUsuario" class="avatar" aria-hidden="true">?</span>
+                <div class="usuario-texto">
+                    <span id="usuarioLogado" class="usuario-logado">Carregando...</span>
+                    <span id="usuarioPapel" class="usuario-papel"></span>
+                </div>
+            </div>
+            <button type="button" id="btnSair" class="botao-sair">
+                <svg class="icone"><use href="#i-sair"/></svg><span>Sair</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ================================================================
+         Conteúdo
+         ================================================================ -->
+    <div class="area-principal">
+        <header class="barra-superior">
+            <nav class="trilha" aria-label="Você está em">
+                <span>Assinador Digital</span>
+                <span class="trilha-separador">/</span>
+                <strong id="trilhaAtual">Início</strong>
+            </nav>
             <button type="button" id="btnNotificacoes" class="botao-sino"
-                    title="Documentos aguardando a sua assinatura">
-                <span aria-hidden="true">&#128276;</span>
+                    title="Documentos aguardando a sua assinatura" aria-label="Documentos aguardando a sua assinatura">
+                <svg class="icone"><use href="#i-sino"/></svg>
                 <span id="badgeNotificacoes" class="badge-notificacao" hidden>0</span>
             </button>
-            <button type="button" id="btnSair" class="botao-sair">Sair</button>
-        </div>
-    </div>
+        </header>
 
-    <h2>Assinador Digital</h2>
-    <p class="subtitulo">Assine documentos PDF ou convide outras pessoas para assinar</p>
+        <main class="conteudo" id="container">
 
-    <nav class="abas" id="abas">
-        <button type="button" class="aba aba--ativa" data-painel="painelAssinar">Assinar agora</button>
-        <button type="button" class="aba" data-painel="painelSolicitar">Solicitar assinaturas</button>
-        <button type="button" class="aba" data-painel="painelPendentes">
-            Pendentes<span id="contadorPendentes" class="contador-aba" hidden>0</span>
-        </button>
-        <button type="button" class="aba" data-painel="painelMinhas">Minhas solicitações</button>
-    </nav>
-
-    <!-- ----------------------------------------------------------------
-         Aba 1: assinatura individual (fluxo das sprints anteriores)
-         ---------------------------------------------------------------- -->
-    <section id="painelAssinar" class="painel">
-        <form id="uploadForm">
-            <div class="form-group">
-                <label for="arquivo">Selecione o arquivo PDF:</label>
-                <input type="file" id="arquivo" name="arquivo" accept=".pdf" required>
-            </div>
-
-            <div class="botoes-acao">
-                <button type="button" id="btnCarregarAssinar">Assinar PDF</button>
-                <button type="button" id="btnVerificarAssinatura">Verificar Assinatura</button>
-            </div>
-        </form>
-
-        <div id="resultado"></div>
-
-        <div id="areaAssinatura" hidden>
-            <div id="areaPreview" class="area-preview" hidden>
-                <p class="preview-dica">Arraste e redimensione a etiqueta para posicionar a assinatura.</p>
-
-                <div class="preview-navegacao">
-                    <button type="button" id="botaoPaginaAnterior" class="botao-navegacao">&lt;</button>
-                    <span id="indicadorPagina" class="indicador-pagina">Página 1 de 1</span>
-                    <button type="button" id="botaoProximaPagina" class="botao-navegacao">&gt;</button>
-                </div>
-
-                <div id="previewContainer" class="preview-container">
-                    <canvas id="previewCanvas"></canvas>
-                    <div id="etiquetaArrastavel" class="etiqueta-arrastavel">
-                        <span class="etiqueta-texto">Assinatura</span>
-                        <div id="alcaRedimensionar" class="alca-redimensionar"></div>
+            <!-- ------------------------------------------------------------
+                 Início: resumo e atalhos
+                 ------------------------------------------------------------ -->
+            <section id="painelInicio" class="painel">
+                <div class="painel-cabecalho">
+                    <div>
+                        <h1>Bem-vindo ao Assinador Digital</h1>
+                        <p class="painel-descricao">Assine seus documentos, acompanhe as assinaturas e responda às solicitações pendentes em um só lugar.</p>
                     </div>
-                </div>
-            </div>
-
-            <button type="button" id="btnAssinar" class="botao-assinar">Confirmar e Assinar PDF</button>
-        </div>
-    </section>
-
-    <!-- ----------------------------------------------------------------
-         Aba 2: solicitar assinaturas (múltiplos signatários)
-         ---------------------------------------------------------------- -->
-    <section id="painelSolicitar" class="painel" hidden>
-        <div class="form-group">
-            <label for="arquivoSolicitacao">Selecione o arquivo PDF:</label>
-            <input type="file" id="arquivoSolicitacao" accept=".pdf" required>
-        </div>
-
-        <div class="form-group">
-            <label for="tituloSolicitacao">Título do documento (opcional):</label>
-            <input type="text" id="tituloSolicitacao" class="campo-texto"
-                   placeholder="Ex.: Ata da reunião de 03/11/2026">
-        </div>
-
-        <div class="form-group">
-            <label for="mensagemSolicitacao">Mensagem aos signatários (opcional):</label>
-            <textarea id="mensagemSolicitacao" class="campo-texto" rows="2"
-                      placeholder="Escreva um recado que será enviado no e-mail do convite."></textarea>
-        </div>
-
-        <div class="bloco-signatarios">
-            <h3 class="bloco-titulo">Gerenciamento de Signatários</h3>
-            <p class="bloco-subtitulo">Defina os usuários responsáveis por assinar</p>
-
-            <div class="cartao-signatarios">
-                <div class="cartao-cabecalho">
-                    <div class="cartao-cabecalho-texto">
-                        <strong>Lista de Signatários</strong>
-                        <small>Busque pelo nome para preencher os dados do usuário</small>
-                    </div>
-                    <button type="button" id="btnAdicionarSignatario" class="botao-secundario">
-                        + Adicionar Signatário
+                    <button type="button" class="botao-destaque" data-ir="painelAssinar">
+                        <svg class="icone"><use href="#i-assinar"/></svg>Assinar documento
                     </button>
                 </div>
 
-                <div id="listaSignatarios" class="lista-signatarios"></div>
-            </div>
-
-            <div class="acoes-signatarios">
-                <button type="button" id="btnCancelarSolicitacao" class="botao-neutro">Cancelar</button>
-                <button type="button" id="btnSalvarSignatarios" class="botao-destaque">Salvar Signatários</button>
-            </div>
-        </div>
-
-        <div id="resultadoSolicitacao" class="resultado-area"></div>
-    </section>
-
-    <!-- ----------------------------------------------------------------
-         Aba 3: painel de notificações (documentos aguardando o usuário)
-         ---------------------------------------------------------------- -->
-    <section id="painelPendentes" class="painel" hidden>
-        <p class="subtitulo-painel">Documentos em que você foi convidado a assinar.</p>
-
-        <div id="listaPendentes" class="lista-documentos"></div>
-
-        <div id="areaAssinaturaPendente" hidden>
-            <button type="button" id="btnVoltarPendentes" class="botao-neutro botao-voltar">
-                &larr; Voltar à lista
-            </button>
-            <p id="tituloPendente" class="titulo-pendente"></p>
-
-            <div id="areaPreviewPendente" class="area-preview" hidden>
-                <p class="preview-dica">Arraste e redimensione a etiqueta para posicionar a sua assinatura.</p>
-
-                <div class="preview-navegacao">
-                    <button type="button" id="botaoPaginaAnteriorPendente" class="botao-navegacao">&lt;</button>
-                    <span id="indicadorPaginaPendente" class="indicador-pagina">Página 1 de 1</span>
-                    <button type="button" id="botaoProximaPaginaPendente" class="botao-navegacao">&gt;</button>
+                <div class="estatisticas">
+                    <button type="button" class="estatistica" data-ir="painelPendentes">
+                        <span class="estatistica-icone estatistica-icone--amarelo"><svg class="icone"><use href="#i-pendentes"/></svg></span>
+                        <span class="estatistica-rotulo">Aguardando sua assinatura</span>
+                        <strong id="statPendentes" class="estatistica-valor">–</strong>
+                        <span class="estatistica-detalhe">Documentos em que você foi convidado a assinar</span>
+                    </button>
+                    <button type="button" class="estatistica" data-ir="painelMinhas">
+                        <span class="estatistica-icone estatistica-icone--petroleo"><svg class="icone"><use href="#i-relogio"/></svg></span>
+                        <span class="estatistica-rotulo">Solicitações em andamento</span>
+                        <strong id="statAndamento" class="estatistica-valor">–</strong>
+                        <span class="estatistica-detalhe">Criadas por você e aguardando signatários</span>
+                    </button>
+                    <button type="button" class="estatistica" data-ir="painelMinhas">
+                        <span class="estatistica-icone estatistica-icone--verde"><svg class="icone"><use href="#i-concluido"/></svg></span>
+                        <span class="estatistica-rotulo">Solicitações concluídas</span>
+                        <strong id="statConcluidas" class="estatistica-valor">–</strong>
+                        <span class="estatistica-detalhe">Assinadas por todos e prontas para download</span>
+                    </button>
                 </div>
 
-                <div id="previewContainerPendente" class="preview-container">
-                    <canvas id="previewCanvasPendente"></canvas>
-                    <div id="etiquetaPendente" class="etiqueta-arrastavel">
-                        <span class="etiqueta-texto">Assinatura</span>
-                        <div id="alcaPendente" class="alca-redimensionar"></div>
+                <div class="inicio-grade">
+                    <div class="cartao">
+                        <div class="cartao-topo">
+                            <span class="cartao-topo-icone"><svg class="icone"><use href="#i-sino"/></svg></span>
+                            <div>
+                                <strong>Aguardando você</strong>
+                                <small>Documentos que dependem da sua assinatura</small>
+                            </div>
+                        </div>
+                        <div id="resumoPendentes" class="resumo-pendentes"></div>
+                        <button type="button" class="cartao-rodape" data-ir="painelPendentes">
+                            Ver todos os pendentes <svg class="icone"><use href="#i-seta"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="cartao">
+                        <div class="cartao-topo">
+                            <span class="cartao-topo-icone"><svg class="icone"><use href="#i-raio"/></svg></span>
+                            <div>
+                                <strong>Acesso rápido</strong>
+                                <small>Principais funcionalidades</small>
+                            </div>
+                        </div>
+                        <div class="atalhos">
+                            <button type="button" class="atalho" data-ir="painelAssinar">
+                                <svg class="icone"><use href="#i-assinar"/></svg>
+                                <span><strong>Assinar documento</strong><small>Assine um PDF com o seu certificado</small></span>
+                                <svg class="icone atalho-seta"><use href="#i-seta"/></svg>
+                            </button>
+                            <button type="button" class="atalho" data-ir="painelSolicitar">
+                                <svg class="icone"><use href="#i-solicitar"/></svg>
+                                <span><strong>Solicitar assinaturas</strong><small>Convide pessoas da UTFPR para assinar</small></span>
+                                <svg class="icone atalho-seta"><use href="#i-seta"/></svg>
+                            </button>
+                            <button type="button" class="atalho" data-ir="painelVerificar">
+                                <svg class="icone"><use href="#i-verificar"/></svg>
+                                <span><strong>Verificar assinatura</strong><small>Confira as assinaturas e a integridade de um PDF</small></span>
+                                <svg class="icone atalho-seta"><use href="#i-seta"/></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </section>
 
-            <button type="button" id="btnConfirmarAssinaturaPendente" class="botao-assinar">
-                Confirmar e Assinar
-            </button>
-        </div>
+            <!-- ------------------------------------------------------------
+                 Assinatura individual
+                 ------------------------------------------------------------ -->
+            <section id="painelAssinar" class="painel" hidden>
+                <div class="painel-cabecalho">
+                    <div>
+                        <h1>Assinar documento</h1>
+                        <p class="painel-descricao">Envie um PDF, posicione a etiqueta da assinatura e baixe o documento assinado.</p>
+                    </div>
+                </div>
 
-        <div id="resultadoPendentes" class="resultado-area"></div>
-    </section>
+                <div class="cartao cartao--formulario">
+                    <form id="uploadForm">
+                        <div class="form-group">
+                            <label for="arquivo">Arquivo PDF</label>
+                            <input type="file" id="arquivo" name="arquivo" accept=".pdf" required>
+                        </div>
 
-    <!-- ----------------------------------------------------------------
-         Aba 4: solicitações criadas pelo usuário
-         ---------------------------------------------------------------- -->
-    <section id="painelMinhas" class="painel" hidden>
-        <p class="subtitulo-painel">Solicitações que você criou e o andamento das assinaturas.</p>
+                        <div class="botoes-acao">
+                            <button type="button" id="btnCarregarAssinar" class="botao-primario">Assinar PDF</button>
+                        </div>
+                    </form>
 
-        <div id="listaMinhas" class="lista-documentos"></div>
-        <div id="resultadoMinhas" class="resultado-area"></div>
-    </section>
+                    <div id="resultado"></div>
 
+                    <div id="areaAssinatura" hidden>
+                        <div id="areaPreview" class="area-preview" hidden>
+                            <p class="preview-dica">Arraste e redimensione a etiqueta para posicionar a assinatura.</p>
+
+                            <div class="preview-navegacao">
+                                <button type="button" id="botaoPaginaAnterior" class="botao-navegacao">&lsaquo; Anterior</button>
+                                <span id="indicadorPagina" class="indicador-pagina">Página 1 de 1</span>
+                                <button type="button" id="botaoProximaPagina" class="botao-navegacao">Próxima &rsaquo;</button>
+                            </div>
+
+                            <div id="previewContainer" class="preview-container">
+                                <canvas id="previewCanvas"></canvas>
+                                <div id="etiquetaArrastavel" class="etiqueta-arrastavel">
+                                    <span class="etiqueta-texto">Assinatura</span>
+                                    <div id="alcaRedimensionar" class="alca-redimensionar"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btnAssinar" class="botao-assinar">Confirmar e Assinar PDF</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------------------
+                 Solicitar assinaturas (múltiplos signatários)
+                 ------------------------------------------------------------ -->
+            <section id="painelSolicitar" class="painel" hidden>
+                <div class="painel-cabecalho">
+                    <div>
+                        <h1>Solicitar assinaturas</h1>
+                        <p class="painel-descricao">Envie um documento e convide pessoas da UTFPR para assiná-lo.</p>
+                    </div>
+                </div>
+
+                <div class="cartao cartao--formulario">
+                    <div class="form-group">
+                        <label for="arquivoSolicitacao">Arquivo PDF</label>
+                        <input type="file" id="arquivoSolicitacao" accept=".pdf" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tituloSolicitacao">Título do documento (opcional)</label>
+                        <input type="text" id="tituloSolicitacao" class="campo-texto"
+                               placeholder="Ex.: Ata da reunião de 03/11/2026">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mensagemSolicitacao">Mensagem aos signatários (opcional)</label>
+                        <textarea id="mensagemSolicitacao" class="campo-texto" rows="2"
+                                  placeholder="Escreva um recado que será enviado no e-mail do convite."></textarea>
+                    </div>
+
+                    <div class="bloco-signatarios">
+                        <h2 class="bloco-titulo">Gerenciamento de signatários</h2>
+                        <p class="bloco-subtitulo">Defina os usuários responsáveis por assinar</p>
+
+                        <div class="cartao-signatarios">
+                            <div class="cartao-cabecalho">
+                                <div class="cartao-cabecalho-texto">
+                                    <strong>Lista de signatários</strong>
+                                    <small>Busque pelo nome para preencher os dados do usuário</small>
+                                </div>
+                                <button type="button" id="btnAdicionarSignatario" class="botao-secundario">
+                                    + Adicionar signatário
+                                </button>
+                            </div>
+
+                            <div id="listaSignatarios" class="lista-signatarios"></div>
+                        </div>
+
+                        <div class="acoes-signatarios">
+                            <button type="button" id="btnCancelarSolicitacao" class="botao-neutro">Cancelar</button>
+                            <button type="button" id="btnSalvarSignatarios" class="botao-destaque">Salvar signatários</button>
+                        </div>
+                    </div>
+
+                    <div id="resultadoSolicitacao" class="resultado-area"></div>
+                </div>
+            </section>
+
+            <!-- ------------------------------------------------------------
+                 Pendentes: documentos aguardando o usuário
+                 ------------------------------------------------------------ -->
+            <section id="painelPendentes" class="painel" hidden>
+                <div class="painel-cabecalho">
+                    <div>
+                        <h1>Pendentes</h1>
+                        <p class="painel-descricao">Documentos em que você foi convidado a assinar.</p>
+                    </div>
+                </div>
+
+                <div id="listaPendentes" class="lista-documentos"></div>
+
+                <div id="areaAssinaturaPendente" class="cartao cartao--formulario" hidden>
+                    <button type="button" id="btnVoltarPendentes" class="botao-neutro botao-voltar">
+                        &larr; Voltar à lista
+                    </button>
+                    <p id="tituloPendente" class="titulo-pendente"></p>
+
+                    <div id="areaPreviewPendente" class="area-preview" hidden>
+                        <p class="preview-dica">Arraste e redimensione a etiqueta para posicionar a sua assinatura.</p>
+
+                        <div class="preview-navegacao">
+                            <button type="button" id="botaoPaginaAnteriorPendente" class="botao-navegacao">&lsaquo; Anterior</button>
+                            <span id="indicadorPaginaPendente" class="indicador-pagina">Página 1 de 1</span>
+                            <button type="button" id="botaoProximaPaginaPendente" class="botao-navegacao">Próxima &rsaquo;</button>
+                        </div>
+
+                        <div id="previewContainerPendente" class="preview-container">
+                            <canvas id="previewCanvasPendente"></canvas>
+                            <div id="etiquetaPendente" class="etiqueta-arrastavel">
+                                <span class="etiqueta-texto">Assinatura</span>
+                                <div id="alcaPendente" class="alca-redimensionar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" id="btnConfirmarAssinaturaPendente" class="botao-assinar">
+                        Confirmar e Assinar
+                    </button>
+                </div>
+
+                <div id="resultadoPendentes" class="resultado-area"></div>
+            </section>
+
+            <!-- ------------------------------------------------------------
+                 Minhas solicitações
+                 ------------------------------------------------------------ -->
+            <section id="painelMinhas" class="painel" hidden>
+                <div class="painel-cabecalho">
+                    <div>
+                        <h1>Minhas solicitações</h1>
+                        <p class="painel-descricao">Solicitações que você criou e o andamento das assinaturas.</p>
+                    </div>
+                    <button type="button" class="botao-secundario" data-ir="painelSolicitar">+ Nova solicitação</button>
+                </div>
+
+                <div id="listaMinhas" class="lista-documentos"></div>
+                <div id="resultadoMinhas" class="resultado-area"></div>
+            </section>
+
+            <!-- ------------------------------------------------------------
+                 Verificar assinatura
+                 ------------------------------------------------------------ -->
+            <section id="painelVerificar" class="painel" hidden>
+                <div class="painel-cabecalho">
+                    <div>
+                        <h1>Verificar assinatura</h1>
+                        <p class="painel-descricao">Confira as assinaturas digitais de um PDF e se ele foi alterado depois de assinado.</p>
+                    </div>
+                </div>
+
+                <div class="cartao cartao--formulario">
+                    <div class="form-group">
+                        <label for="arquivoVerificacao">Arquivo PDF assinado</label>
+                        <input type="file" id="arquivoVerificacao" accept=".pdf" required>
+                    </div>
+
+                    <div class="botoes-acao">
+                        <button type="button" id="btnVerificarAssinatura" class="botao-primario">Verificar assinatura</button>
+                    </div>
+
+                    <div id="resultadoVerificacao" class="resultado-area"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
 </div>
 
 <script type="module" src="/js/index.js"></script>

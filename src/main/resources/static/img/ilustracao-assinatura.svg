@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" role="img" aria-labelledby="titulo">
+  <title id="titulo">Documento sendo assinado digitalmente, protegido por um escudo</title>
+
+  <!-- fundo -->
+  <ellipse cx="250" cy="215" rx="200" ry="185" fill="#f6f1e1"/>
+  <path d="M70 300c-30-60 10-130 60-120 40 8 30 70 0 100-15 15-45 40-60 20z" fill="#eaf5fa"/>
+  <path d="M400 110c40 10 55 70 30 110-18 28-60 25-62-10-2-30 5-108 32-100z" fill="#eaf5fa"/>
+  <ellipse cx="250" cy="392" rx="170" ry="14" fill="#232323" opacity="0.07"/>
+
+  <!-- documento -->
+  <g transform="rotate(-4 240 210)">
+    <rect x="150" y="70" width="190" height="300" rx="18" fill="#232323"/>
+    <rect x="162" y="84" width="166" height="272" rx="10" fill="#ffffff"/>
+    <rect x="162" y="84" width="166" height="8" rx="4" fill="#fecb29"/>
+    <rect x="182" y="116" width="80" height="10" rx="5" fill="#232323"/>
+    <rect x="182" y="142" width="126" height="6" rx="3" fill="#dddddd"/>
+    <rect x="182" y="158" width="118" height="6" rx="3" fill="#dddddd"/>
+    <rect x="182" y="174" width="126" height="6" rx="3" fill="#dddddd"/>
+    <rect x="182" y="190" width="96" height="6" rx="3" fill="#dddddd"/>
+    <rect x="182" y="214" width="126" height="6" rx="3" fill="#dddddd"/>
+    <rect x="182" y="230" width="110" height="6" rx="3" fill="#dddddd"/>
+    <!-- área de assinatura -->
+    <rect x="182" y="266" width="126" height="58" rx="6" fill="#fff6d6" stroke="#fecb29" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="M194 306c10-22 18-26 20-14s-6 18 2 10 10-20 18-14 0 16 8 12 8-8 14-6 6 6 14 4"
+          fill="none" stroke="#3f6b7d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="192" y1="314" x2="296" y2="314" stroke="#5a8b9f" stroke-width="1.5"/>
+  </g>
+
+  <!-- caneta -->
+  <g transform="rotate(38 300 250)">
+    <rect x="288" y="150" width="20" height="120" rx="6" fill="#5a8b9f"/>
+    <rect x="288" y="150" width="20" height="24" rx="6" fill="#232323"/>
+    <rect x="292" y="182" width="4" height="40" rx="2" fill="#aedaec"/>
+    <path d="M288 268h20l-10 26z" fill="#fecb29"/>
+    <path d="M295 286h6l-3 8z" fill="#232323"/>
+  </g>
+
+  <!-- balão de confirmação -->
+  <g>
+    <circle cx="128" cy="96" r="44" fill="#fecb29"/>
+    <path d="M110 132l-6 22 24-14z" fill="#fecb29"/>
+    <circle cx="128" cy="96" r="30" fill="#ffffff"/>
+    <path d="M114 97l10 10 19-21" fill="none" stroke="#232323" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- escudo com cadeado -->
+  <g>
+    <path d="M386 206l58 20v44c0 42-26 70-58 84-32-14-58-42-58-84v-44z" fill="#3f6b7d"/>
+    <path d="M386 206l58 20v44c0 42-26 70-58 84z" fill="#5a8b9f"/>
+    <rect x="364" y="268" width="44" height="36" rx="6" fill="#fecb29"/>
+    <path d="M372 268v-10a14 14 0 0 1 28 0v10" fill="none" stroke="#fecb29" stroke-width="6"/>
+    <circle cx="386" cy="284" r="5" fill="#232323"/>
+    <rect x="384" y="286" width="4" height="10" rx="2" fill="#232323"/>
+  </g>
+
+  <!-- detalhes -->
+  <circle cx="86" cy="220" r="6" fill="#fecb29"/>
+  <circle cx="420" cy="120" r="5" fill="#5a8b9f"/>
+  <circle cx="440" cy="380" r="4" fill="#fecb29"/>
+</svg>
